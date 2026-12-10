@@ -1,7 +1,5 @@
 CUSTOM_PRESETS = {
     "4.7a Mixing Deep Male Voice (Pastor / Lead)": {
-        "mode": "eq",
-        "voice_profile": "male_deep",
         "stages": [
             {
                 "btn": "1. Raw Deep Voice",
@@ -13,7 +11,7 @@ CUSTOM_PRESETS = {
                 "b2": {"f": 320, "g": 0.0, "q": 2.8, "label": "Boxiness Cut (320 Hz)"},
                 "b3": {"f": 4500, "g": 0.0, "q": 1.5, "label": "Articulation (4.5 kHz)"},
                 "air": 0.0,
-                "explanation": "RAW MALE VOCAL: Heavy fundamental energy around 105Hz, proximity boom at 150–250Hz, and boxy room resonance at 320Hz clouding speech clarity."
+                "explanation": "RAW MALE VOCAL: Heavy fundamental energy around 105Hz, proximity boom at 150-250Hz, and boxy room resonance at 320Hz clouding speech clarity."
             },
             {
                 "btn": "2. HPF + De-Mud",
@@ -48,8 +46,6 @@ CUSTOM_PRESETS = {
         )
     },
     "4.7b Mixing Talking Drum (Gangan)": {
-        "mode": "eq",
-        "voice_profile": "talking_drum",
         "stages": [
             {
                 "btn": "1. Raw Talking Drum",
@@ -93,53 +89,6 @@ CUSTOM_PRESETS = {
             "High-pass at 95 Hertz, dip 450 Hertz shell ring, and boost 160 Hertz and 3.2 kilohertz for pitch and stick snap.\n\n"
             "by hzanalyst, books available at http://selar.com"
         )
-    },
-    "1.7 Echo, Reverb & Feedback Science": {
-        "mode": "eq",
-        "voice_profile": "feedback_ring",
-        "stages": [
-            {
-                "btn": "1. Room Ringing",
-                "title": "Stage 1: Acoustic Coupling & Feedback Spikes",
-                "color": "#f43f5e",
-                "glow": "rgba(244, 63, 94, 0.28)",
-                "hpf": 80, "lpf": 18000,
-                "b1": {"f": 250, "g": 0.0, "q": 8.0, "label": "Room Mode (250 Hz)"},
-                "b2": {"f": 2400, "g": 0.0, "q": 10.0, "label": "Horn Ring (2.4 kHz)"},
-                "b3": {"f": 6300, "g": 0.0, "q": 8.0, "label": "High Ring (6.3 kHz)"},
-                "air": 0.0,
-                "explanation": "FEEDBACK LOOP: Speaker energy re-entering an open mic locks room modes at 250Hz and 2.4kHz into continuous oscillation."
-            },
-            {
-                "btn": "2. Surgical Notch",
-                "title": "Stage 2: High-Q Parametric Notch Cuts",
-                "color": "#f59e0b",
-                "glow": "rgba(245, 158, 11, 0.28)",
-                "hpf": 100, "lpf": 16000,
-                "b1": {"f": 250, "g": -7.5, "q": 8.5, "label": "Room Mode (250 Hz)"},
-                "b2": {"f": 2400, "g": -9.0, "q": 10.0, "label": "Horn Ring (2.4 kHz)"},
-                "b3": {"f": 6300, "g": -5.5, "q": 8.5, "label": "High Ring (6.3 kHz)"},
-                "air": 0.0,
-                "explanation": "SURGICAL CONTROL: Narrow high-Q notch cuts (-7.5dB to -9dB) break oscillation without hollowing out the vocal."
-            },
-            {
-                "btn": "3. Stable Headroom",
-                "title": "Stage 3: Controlled Decay & Clean Headroom",
-                "color": "#10b981",
-                "glow": "rgba(16, 185, 129, 0.30)",
-                "hpf": 110, "lpf": 15000,
-                "b1": {"f": 250, "g": -7.5, "q": 8.5, "label": "Room Mode (250 Hz)"},
-                "b2": {"f": 2400, "g": -9.0, "q": 10.0, "label": "Horn Ring (2.4 kHz)"},
-                "b3": {"f": 6300, "g": -5.5, "q": 8.5, "label": "High Ring (6.3 kHz)"},
-                "air": -1.0,
-                "explanation": "GAIN BEFORE FEEDBACK: With room modes notched and bandwidth bounded, you gain +6dB of clean vocal headroom."
-            }
-        ],
-        "script": (
-            "Feedback happens when speaker sound loops back into a mic faster than the room absorbs it.\n\n"
-            "Identify the exact ringing frequency and apply a narrow surgical notch instead of pulling down master volume.\n\n"
-            "by hzanalyst, books available at http://selar.com"
-        )
     }
 }
 
@@ -147,8 +96,6 @@ def get_chapter_config(chapter_name: str) -> dict:
     if chapter_name in CUSTOM_PRESETS:
         return CUSTOM_PRESETS[chapter_name]
     return {
-        "mode": "eq",
-        "voice_profile": "male_deep",
         "stages": [
             {
                 "btn": "1. Raw Input",
@@ -176,3 +123,20 @@ def get_chapter_config(chapter_name: str) -> dict:
             },
             {
                 "btn": "3. Live Master",
+                "title": f"Stage 3: Final Live Mix Optimization ({chapter_name})",
+                "color": "#10b981",
+                "glow": "rgba(16, 185, 129, 0.32)",
+                "hpf": 80, "lpf": 18000,
+                "b1": {"f": 110, "g": 2.5, "q": 1.4, "label": "Low Punch (110 Hz)"},
+                "b2": {"f": 350, "g": -4.5, "q": 2.5, "label": "Low-Mid Cut (350 Hz)"},
+                "b3": {"f": 4000, "g": 3.2, "q": 1.5, "label": "Clarity Boost (4 kHz)"},
+                "air": 2.2,
+                "explanation": "OPTIMIZED TARGET: Controlled warmth, clean midrange pocket, and crisp upper clarity for FOH and Broadcast."
+            }
+        ],
+        "script": (
+            f"Welcome to {chapter_name} from The Sound Is Live.\n\n"
+            "Watch how the frequency spectrum transitions from raw signal to corrective filtering and final live polish.\n\n"
+            "by hzanalyst, books available at http://selar.com"
+        )
+    }
