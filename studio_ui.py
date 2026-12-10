@@ -4,14 +4,9 @@ from ui_engine import JS_ENGINE
 from ui_render import JS_RENDER
 
 JS_RECORDER = """
-const voiceAudio = new Audio();
-if (CFG.audioB64) {
-  voiceAudio.src = 'data:audio/mp3;base64,' + CFG.audioB64;
-  voiceAudio.preservesPitch = false;
-  voiceAudio.playbackRate = CFG.voiceType === 'female' ? 1.03 : 0.88;
-}
+let activeAudioSrc = null;
 
-function startVideo() {
+async function startVideo() {
   if (isGenerating) return;
   isGenerating = true; recStart = Date.now();
   genBtn.style.display = 'none'; stopBtn.style.display = 'inline-block';
@@ -22,21 +17,31 @@ function startVideo() {
   let combinedStream = canvasStream;
 
   if (CFG.audioB64) {
-    const actx = new (window.AudioContext || window.webkitAudioContext)();
-    const src = actx.createMediaElementSource(voiceAudio);
-    const dest = actx.createMediaStreamDestination();
-    src.connect(dest);
-    src.connect(actx.destination);
-    combinedStream = new MediaStream([...canvasStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
-    voiceAudio.currentTime = 0;
-    voiceAudio.play().catch(() => {});
+    try {
+      const actx = new (window.AudioContext || window.webkitAudioContext)();
+      await actx.resume();
+      const bin = atob(CFG.audioB64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const audioBuf = await actx.decodeAudioData(bytes.buffer);
+      const src = actx.createBufferSource();
+      src.buffer = audioBuf;
+      const dest = actx.createMediaStreamDestination();
+      src.connect(dest);
+      src.connect(actx.destination);
+      src.start(0);
+      activeAudioSrc = src;
+      combinedStream = new MediaStream([...canvasStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    } catch (err) {
+      console.log('Audio decode fallback:', err);
+    }
   }
 
   recorder = new MediaRecorder(combinedStream, { mimeType: 'video/webm' });
   const chunks = Array.of();
   recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
   recorder.onstop = () => {
-    voiceAudio.pause();
+    if (activeAudioSrc) { try { activeAudioSrc.stop(); } catch (e) {} activeAudioSrc = null; }
     timers.forEach(id => clearTimeout(id)); timers = Array.of();
     const url = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
     document.getElementById('previewVideo').src = url;
