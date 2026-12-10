@@ -1,9 +1,3 @@
----
-
-### File 4 of 5: `studio_ui.py`
-*(Short, clean HTML5 60fps canvas template with live explanations and your exact footer.)*
-
-```python
 import json
 
 def build_studio_html(payload: dict) -> str:
@@ -105,6 +99,7 @@ function getEqGain(f) {{
 }}
 
 let t = 0;
+const GRID_FREQS =;
 function drawLoop() {{
   const w = canvas.getBoundingClientRect().width, h = canvas.getBoundingClientRect().height, k = 0.08; t += 0.055;
   s.hpf += (target.hpf - s.hpf)*k; s.lpf += (target.lpf - s.lpf)*k;
@@ -114,7 +109,7 @@ function drawLoop() {{
   s.air += (target.air - s.air)*k;
   ctx.clearRect(0, 0, w, h);
 
-  [30,60,110,200,320,600,1000,2400,4500,10000,16000].forEach(f => {{
+  GRID_FREQS.forEach(f => {{
     const x = freqToX(f, w); ctx.strokeStyle = '#1b2434'; ctx.beginPath(); ctx.moveTo(x, 10); ctx.lineTo(x, h - 22); ctx.stroke();
     ctx.fillStyle = '#64748b'; ctx.font = '10.5px sans-serif'; ctx.fillText(f >= 1000 ? (f/1000)+'k' : f+'Hz', x - 11, h - 7);
   }});
