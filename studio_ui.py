@@ -24,10 +24,8 @@ def build_studio_html(payload: dict) -> str:
 </style>
 </head>
 <body>
-
 <div class="bar" id="controls"></div>
 <canvas id="vidCanvas" width="1280" height="720"></canvas>
-
 <div class="yt-box" id="ytPlayerBox">
   <div class="yt-head">
     <span class="yt-title" id="ytStatus">✅ Video Ready — Watch or Download</span>
@@ -35,13 +33,11 @@ def build_studio_html(payload: dict) -> str:
   </div>
   <video id="previewVideo" controls playsinline></video>
 </div>
-
 <script>
 const CFG = {data_json};
 const controls = document.getElementById('controls');
 const canvas = document.getElementById('vidCanvas');
 const ctx = canvas.getContext('2d');
-
 let stageIdx = 0, target = CFG.stages[0], isGenerating = false, recorder = null, timers = Array.of();
 
 CFG.stages.forEach((st, idx) => {{
@@ -138,7 +134,6 @@ function drawFrame() {{
     ctx.fillStyle = '#64748b'; ctx.fillText((db>0?'+':'')+db+'dB', gx + 8, y - 4);
   }});
 
-  // Vocal Spectrum Analyzer (Male ~105Hz fundamental vs Female ~205Hz fundamental)
   const f0 = CFG.voiceType === 'female' ? 205 : 105;
   const mudF = CFG.voiceType === 'female' ? 420 : 320;
   ctx.beginPath(); ctx.moveTo(gx, gy + gh - 26);
@@ -185,7 +180,6 @@ function drawFrame() {{
     wrapText('SCRIPT: ' + CFG.script.replace(/\\n+/g, ' '), 46, 595, W - 90, 20, 2);
   }}
 
-  // Progress Bar at bottom of video frame during generation
   if (isGenerating) {{
     const pct = Math.min(1, (Date.now() - recStart) / (CFG.durationSec * 1000));
     ctx.fillStyle = target.color; ctx.fillRect(24, 650, (W - 48) * pct, 5);
@@ -209,3 +203,5 @@ function startVideo() {{
   recorder = new MediaRecorder(stream, {{ mimeType: 'video/webm' }});
   const chunks = Array.of();
   recorder.ondataavailable = e => {{ if (e.data.size > 0) chunks.push(e.data); }};
+  recorder.onstop = () => {{
+    timers.forEach(id => clearTimeout(id)); timers = Array.of();
